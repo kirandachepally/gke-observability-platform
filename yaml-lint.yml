@@ -1,0 +1,39 @@
+name: Validate YAML
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  yaml:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: ibiqlik/action-yamllint@v3
+      with:
+        file_or_dir: kubernetes
+        config_data: |
+          extends: relaxed
+  application:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '22'
+        cache: npm
+        cache-dependency-path: apps/web/package-lock.json
+    - run: npm ci --ignore-scripts
+      working-directory: apps/web
+    - run: npm test
+      working-directory: apps/web
+  terraform:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: hashicorp/setup-terraform@v3
+    - run: terraform fmt -check -recursive
+      working-directory: terraform
+    - run: terraform init -backend=false -input=false && terraform validate
+      working-directory: terraform
+    - run: terraform init -backend=false -input=false && terraform validate
+      working-directory: terraform/edge
