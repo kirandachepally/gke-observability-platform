@@ -1,0 +1,15 @@
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfplan
+.env
+.env.*
+kubeconfig
+*.pem
+*.key
+service-account*.json
+credentials*.json
+*.tfplan.json
+evidence/private/
+node_modules/
