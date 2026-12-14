@@ -1,54 +1,160 @@
+# GKE Multi-Cluster Observability Platform
 
-Two GKE Standard clusters, two replicated web applications, global HTTP routing,
-Prometheus/Grafana, Cloud Logging and BigQuery in project
-`compact-buckeye-517109-u1`.
+![Terraform](https://img.shields.io/badge/IaC-Terraform-7B42BC?logo=terraform&logoColor=white)
+![GKE](https://img.shields.io/badge/Compute-GKE-4285F4?logo=googlecloud&logoColor=white)
+![Prometheus](https://img.shields.io/badge/Metrics-Prometheus-E6522C?logo=prometheus&logoColor=white)
+![Grafana](https://img.shields.io/badge/Dashboards-Grafana-F46800?logo=grafana&logoColor=white)
+![BigQuery](https://img.shields.io/badge/Logs-BigQuery-669DF6?logo=googlebigquery&logoColor=white)
 
-<img width="1004" height="658" alt="image" src="https://github.com/user-attachments/assets/1631d025-fbb4-4c1b-afe4-edc3e8ddcb8a" />
+Two private GKE clusters running two stateless web apps behind HTTPS load balancers, with centralized logs in BigQuery, Prometheus metrics, and a Grafana dashboard. All infrastructure is managed with Terraform.
 
+## Features
 
+- Two GKE Standard clusters (`gke-observe-primary`, `gke-observe-secondary`) built from one Terraform `for_each`
+- Two apps with 2+ pods per cluster, autoscaling (HPA 2-5 at 60% CPU), PodDisruptionBudgets, and zero-downtime rollouts
+- Public HTTPS through GCE Ingress with container-native NEGs and Google-managed certificates
+- Logs exported to BigQuery by two sinks (application logs and GKE cluster logs)
+- Grafana dashboard with 6 panels from BigQuery and two Prometheus data sources
+- Cloud Trace, Cloud Profiler, Error Reporting, Managed Prometheus, and uptime checks
+- Security by default: private nodes, Workload Identity, Binary Authorization, NetworkPolicy, no service-account keys
 
-## Assessment endpoints
+## Architecture
 
-- Application A: http://34.36.165.103/app-a
-- Application B: http://34.36.165.103/app-b
-- Grafana: http://35.222.169.126/d/gke-platform-assessment
-  
-These are billable lab resources, not production endpoints. HTTPS awaits a
-domain under your control. Cloud Armor is configurable but disabled because the
-project's `SECURITY_POLICIES` quota is zero.
+![Architecture diagram](docs/architecture-diagram.png)
 
-## Documentation and evidence
+Request path: **Client → Google global load balancer → NEG → pod**. `/api/quote` goes to `checkout`; everything else goes to `storefront`. Each pod writes a JSON request log (to Cloud Logging, then BigQuery) and exposes Prometheus metrics.
 
-- [Project report](docs/PROJECT-REPORT.md): architecture, decisions, assessment
-  coverage, verification and explicit exceptions.
-- [Assessment report (Word)](docs/GKE_Observability_Assessment_Report.docx) and
-  [PDF copy](docs/GKE_Observability_Assessment_Report.pdf): the complete,
-  submission-ready report with screenshots.
-- [Setup](docs/SETUP.md) and [operations](docs/OPERATIONS.md).
-- [Architecture diagram](docs/ARCHITECTURE.md).
-- [Runtime verification results](docs/evidence/).
-- [Google Cloud Console screenshots](docs/screenshots/console/): clusters,
-  workloads, load balancer, trace, profiler, error reporting, BigQuery, log
-  router, uptime checks, registry, secrets and VPC (captured 13 December 2026).
-- [Dashboard export](grafana/dashboards/gke-observability-dashboard.json).
-- [Nine BigQuery queries](bigquery/queries/).
-- [Terraform and state instructions](terraform/README.md).
+| App | Endpoint | Replicas per cluster |
+|---|---|---|
+| `storefront` | `GET /api/catalog` | 2 (HPA 2-5) |
+| `checkout` | `GET /api/quote` | 2 (HPA 2-5) |
 
-The Word report's final appendix keeps the original single-cluster build
-screenshots (8 December 2026); the report body describes the current
-two-cluster architecture.
+Both apps are built from one dependency-free Python image, with the role chosen by `APP_NAME`.
 
-## Components
+## Repository structure
 
-| Component | Location |
+```text
+terraform/       network, clusters, IAM, log sinks, Binary Authorization
+app/             Python web server, tests, Dockerfile
+k8s/             deployments, ingress, network policy, monitors
+observability/   Grafana dashboard.json and Helm values
+bigquery/        view schema and sample queries
+scripts/         PowerShell deploy and verify scripts
+docs/            architecture, setup, troubleshooting
+evidence/        screenshots and query results
+```
+
+## Prerequisites
+
+- `gcloud` (with `bq` and `gke-gcloud-auth-plugin`), Terraform 1.6+, `kubectl`, Helm 3, Docker, Python 3.12+, PowerShell 7
+- A GCP project with billing enabled
+- Your public IP as a `/32` to restrict control plane access
+
+## Quick start
+
+**1. Authenticate and configure**
+
+```powershell
+gcloud auth login
+gcloud auth application-default login
+gcloud config set project YOUR_PROJECT_ID
+Copy-Item terraform\terraform.tfvars.example terraform\terraform.tfvars
+```
+
+Set `project_id`, `operator_cidrs = ["YOUR_IP/32"]`, and `allow_billable_resources = true` in `terraform.tfvars`.
+
+**2. Provision infrastructure**
+
+```powershell
+terraform -chdir=terraform init
+terraform -chdir=terraform plan -out=tfplan
+terraform -chdir=terraform apply tfplan
+```
+
+**3. Build and deploy**
+
+```powershell
+./scripts/Build-Image.ps1
+./scripts/Deploy-Apps.ps1
+```
+
+**4. Install observability and generate data**
+
+```powershell
+./scripts/Install-Observability.ps1
+./scripts/Send-Traffic.ps1
+./scripts/Initialize-BigQuery.ps1
+```
+
+**5. Verify**
+
+```powershell
+./scripts/Test-Deployment.ps1
+curl http://<LB_IP>/api/catalog
+```
+
+More detail in [`docs/setup.md`](docs/setup.md).
+
+## Grafana
+
+Grafana is not exposed publicly. Use port-forwarding:
+
+```powershell
+gcloud container clusters get-credentials gke-observe-primary --zone us-central1-a --project YOUR_PROJECT_ID
+kubectl -n monitoring port-forward svc/grafana 3000:80
+```
+
+Open <http://localhost:3000> and log in as `admin`. The password is in the `grafana` Secret in the `monitoring` namespace.
+
+| Panel | Source |
 |---|---|
-| Storefront and catalog source, tests and Cloud Build | `apps/web/` |
-| Primary manifests and secondary overlay | `kubernetes/` |
-| VPC, clusters, NAT, IAM, logging and image registry | `terraform/` |
-| Cross-cluster NEG load balancing, optional TLS/WAF, uptime | `terraform/edge/` |
-| Deployment, dashboard publication and verification | `scripts/` |
+| Application 5xx error rate | BigQuery |
+| Pod restarts by namespace | Prometheus |
+| Request latency p50 / p95 / p99 | Prometheus |
+| CPU utilization | Prometheus |
+| Memory utilization | Prometheus |
+| Request throughput | Prometheus |
 
-Use explicit project IDs and Kubernetes contexts. Never apply the Terraform to
-an existing environment without its remote state and a reviewed plan. Do not
-reinstall or upgrade the existing monitoring release with fresh-install values.
-Never commit credentials, Terraform state or secret values.
+The dashboard export is in [`observability/dashboard.json`](observability/dashboard.json).
+
+## BigQuery log analysis
+
+[`bigquery/queries.sql`](bigquery/queries.sql) has five sample queries:
+
+1. Error count and error % per minute, by cluster and app
+2. Log-based latency percentiles
+3. Recent 5xx failures for triage
+4. GKE cluster logs by source and severity
+5. Warning-or-worse cluster log volume per 10 minutes
+
+```bash
+bq query --use_legacy_sql=false --maximum_bytes_billed=1073741824 < bigquery/queries.sql
+```
+
+Replace `__PROJECT_ID__`, `__DATASET__`, and `__CLUSTER_DATASET__` before running.
+
+## Troubleshooting example
+
+**Grafana `CrashLoopBackOff` during install**
+
+- **Cause:** the plugin was written as `grafana-bigquery-datasource 3.6.0`. The installer expects `id@version`, so it tried to install a plugin named `3.6.0`.
+- **Fix:** use `grafana-bigquery-datasource@3.6.0`, remove the stuck Helm release (`helm -n monitoring uninstall observability`), and reinstall.
+- **Prevention:** pin plugins as `id@version` and use `helm upgrade --install --atomic`.
+
+Full write-up in [`docs/troubleshooting.md`](docs/troubleshooting.md).
+
+## Known limitations
+
+- The secondary cluster is in another zone of `us-central1`, not a separate region
+- No Multi-Cluster Ingress (needs paid GKE Enterprise), so cross-cluster failover is manual
+- Cloud Armor is coded but blocked by free-trial quota (`enable_cloud_armor`)
+- No folders or Shared VPC (no Cloud Organization)
+
+## Clean up
+
+```powershell
+cd terraform
+terraform destroy -var-file .\terraform.tfvars
+```
+
+`terraform.tfvars` and Terraform state are git-ignored. No secrets are stored in this repo.
