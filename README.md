@@ -1,11 +1,5 @@
 # GKE Multi-Cluster Observability Platform
 
-![Terraform](https://img.shields.io/badge/IaC-Terraform-7B42BC?logo=terraform&logoColor=white)
-![GKE](https://img.shields.io/badge/Compute-GKE-4285F4?logo=googlecloud&logoColor=white)
-![Prometheus](https://img.shields.io/badge/Metrics-Prometheus-E6522C?logo=prometheus&logoColor=white)
-![Grafana](https://img.shields.io/badge/Dashboards-Grafana-F46800?logo=grafana&logoColor=white)
-![BigQuery](https://img.shields.io/badge/Logs-BigQuery-669DF6?logo=googlebigquery&logoColor=white)
-
 Two private GKE clusters running two stateless web apps behind HTTPS load balancers, with centralized logs in BigQuery, Prometheus metrics, and a Grafana dashboard. All infrastructure is managed with Terraform.
 
 ## Features
@@ -20,7 +14,7 @@ Two private GKE clusters running two stateless web apps behind HTTPS load balanc
 
 ## Architecture
 
-![Architecture diagram](docs/architecture-diagram.png)
+
 
 Request path: **Client → Google global load balancer → NEG → pod**. `/api/quote` goes to `checkout`; everything else goes to `storefront`. Each pod writes a JSON request log (to Cloud Logging, then BigQuery) and exposes Prometheus metrics.
 
