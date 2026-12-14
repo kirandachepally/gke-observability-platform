@@ -1,10 +1,11 @@
-# GKE Observability Platform
+<img width="1004" height="658" alt="image" src="https://github.com/user-attachments/assets/0e1efcb6-69d1-4022-b834-db00e437b51c" /># GKE Observability Platform
 
 Two GKE Standard clusters, two replicated web applications, global HTTP routing,
 Prometheus/Grafana, Cloud Logging and BigQuery in project
 `compact-buckeye-517109-u1`.
 
-![Uploading image.png…]()
+<img width="1004" height="658" alt="image" src="https://github.com/user-attachments/assets/1631d025-fbb4-4c1b-afe4-edc3e8ddcb8a" />
+
 
 
 ## Assessment endpoints
