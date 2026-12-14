@@ -12,8 +12,7 @@ Prometheus/Grafana, Cloud Logging and BigQuery in project
 - Application A: http://34.36.165.103/app-a
 - Application B: http://34.36.165.103/app-b
 - Grafana: http://35.222.169.126/d/gke-platform-assessment
-- Original Nginx endpoint, preserved: http://173.255.118.188
-
+  
 These are billable lab resources, not production endpoints. HTTPS awaits a
 domain under your control. Cloud Armor is configurable but disabled because the
 project's `SECURITY_POLICIES` quota is zero.
