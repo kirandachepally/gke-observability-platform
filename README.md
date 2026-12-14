@@ -14,7 +14,45 @@ Two private GKE clusters running two stateless web apps behind HTTPS load balanc
 
 ## Architecture
 
-
+```mermaid
+flowchart TB
+  user[Customer] --> lb[Global external Application Load Balancer]
+  lb -->|/app-a and default| ba[Application A backend service]
+  lb -->|/app-b| bb[Application B backend service]
+  subgraph primary["Primary: us-central1-a"]
+    a1[Storefront: 2-4 pods]
+    b1[Catalog: 2-4 pods]
+    a1 -->|Traced HTTP| b1
+    p1[Prometheus]
+    g[Grafana with existing persistent disk]
+    a1 --> p1
+    b1 --> p1
+    p1 --> g
+  end
+  subgraph secondary["Secondary: us-east1-b, private nodes"]
+    a2[Storefront: 2-4 pods]
+    b2[Catalog: 2-4 pods]
+    a2 -->|Traced HTTP| b2
+    p2[Prometheus with private internal load balancer]
+    a2 --> p2
+    b2 --> p2
+    nat[Cloud NAT for internet egress]
+  end
+  ba -->|Zonal NEGs and health checks| a1
+  ba -->|Zonal NEGs and health checks| a2
+  bb -->|Zonal NEGs and health checks| b1
+  bb -->|Zonal NEGs and health checks| b2
+  p2 -->|Private cross-region connection| g
+  primary --> logs[Cloud Logging]
+  secondary --> logs
+  logs --> appBQ[Partitioned BigQuery application logs]
+  logs --> sysBQ[System and load balancer log dataset]
+  appBQ --> g
+  apps[Node.js applications] --> trace[OpenTelemetry to Cloud Trace]
+  apps --> profiler[Cloud Profiler]
+  apps --> errors[Error Reporting]
+  apps -->|Workload Identity| secrets[Secret Manager]
+```
 
 Request path: **Client → Google global load balancer → NEG → pod**. `/api/quote` goes to `checkout`; everything else goes to `storefront`. Each pod writes a JSON request log (to Cloud Logging, then BigQuery) and exposes Prometheus metrics.
 
