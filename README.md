@@ -4,6 +4,9 @@ Two GKE Standard clusters, two replicated web applications, global HTTP routing,
 Prometheus/Grafana, Cloud Logging and BigQuery in project
 `compact-buckeye-517109-u1`.
 
+![Uploading image.png…]()
+
+
 ## Assessment endpoints
 
 - Application A: http://34.36.165.103/app-a
