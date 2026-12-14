@@ -1,4 +1,3 @@
-<img width="1004" height="658" alt="image" src="https://github.com/user-attachments/assets/0e1efcb6-69d1-4022-b834-db00e437b51c" /># GKE Observability Platform
 
 Two GKE Standard clusters, two replicated web applications, global HTTP routing,
 Prometheus/Grafana, Cloud Logging and BigQuery in project
