@@ -1,0 +1,36 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: assessment-traffic
+  namespace: observability-lab
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 240
+  ttlSecondsAfterFinished: 3600
+  template:
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      containers:
+      - name: traffic
+        image: curlimages/curl:8.12.1
+        resources:
+          requests: {cpu: 10m, memory: 16Mi}
+          limits: {cpu: 100m, memory: 32Mi}
+        command: ["/bin/sh", "-ec"]
+        args:
+        - |
+          i=0
+          while [ "$i" -lt 120 ]; do
+            curl --fail --silent --max-time 5 http://nginx-app/app-a >/dev/null
+            curl --fail --silent --max-time 5 http://app-b/app-b >/dev/null
+            if [ $((i % 10)) -eq 0 ]; then
+              code=$(curl --silent --max-time 5 --output /dev/null --write-out '%{http_code}' http://nginx-app/test-error)
+              test "$code" = 503
+              code=$(curl --silent --max-time 5 --output /dev/null --write-out '%{http_code}' http://app-b/test-error)
+              test "$code" = 503
+            fi
+            i=$((i + 1))
+            sleep 1
+          done
+          echo "Verified 120 successful requests and 12 intentional 503s per application"

@@ -1,0 +1,36 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: web-apps
+  namespace: observability-lab
+  labels:
+    release: monitoring
+spec:
+  podTargetLabels: [app]
+  selector:
+    matchLabels:
+      monitoring: web-apps
+  endpoints:
+  - port: log-metrics
+    interval: 15s
+  - port: stub-metrics
+    interval: 15s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: web-apps
+  namespace: observability-lab
+  labels:
+    release: monitoring
+spec:
+  groups:
+  - name: assessment-apps
+    rules:
+    - alert: ApplicationHighErrorRate
+      expr: sum(rate(nginx_http_response_count_total{service="app-metrics",status=~"5.."}[5m])) / sum(rate(nginx_http_response_count_total{service="app-metrics"}[5m])) > 0.05
+      for: 5m
+      labels:
+        severity: warning
+      annotations:
+        summary: Application 5xx rate exceeds 5 percent

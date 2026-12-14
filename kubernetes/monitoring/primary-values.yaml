@@ -1,0 +1,36 @@
+grafana:
+  service:
+    type: LoadBalancer
+  persistence:
+    enabled: true
+    storageClassName: standard-rwo
+    size: 10Gi
+  serviceAccount:
+    annotations:
+      iam.gke.io/gcp-service-account: grafana-bigquery@compact-buckeye-517109-u1.iam.gserviceaccount.com
+  plugins:
+  - grafana-bigquery-datasource
+  additionalDataSources:
+  - name: BigQuery
+    uid: bigquery
+    type: grafana-bigquery-datasource
+    access: proxy
+    jsonData:
+      authenticationType: gce
+      defaultProject: compact-buckeye-517109-u1
+  - name: Prometheus Secondary
+    uid: prometheus-secondary
+    type: prometheus
+    access: proxy
+    url: http://10.12.0.10:9090
+    jsonData:
+      httpMethod: POST
+      timeInterval: 30s
+prometheus:
+  prometheusSpec:
+    retention: 2d
+    externalLabels:
+      cluster: gke-observability-cluster
+    serviceMonitorSelector:
+      matchLabels:
+        release: monitoring

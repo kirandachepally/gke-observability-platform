@@ -1,0 +1,239 @@
+{
+  "verifiedAt": "2026-12-10T15:58:07.1784854+00:00",
+  "clusters": [
+    {
+      "readyNodes": 3,
+      "applications": [
+        {
+          "available": 2,
+          "name": "nginx-app"
+        },
+        {
+          "available": 4,
+          "name": "app-b"
+        }
+      ],
+      "cluster": "gke-observability-cluster",
+      "activeHpas": 2
+    },
+    {
+      "readyNodes": 3,
+      "applications": [
+        {
+          "available": 2,
+          "name": "nginx-app"
+        },
+        {
+          "available": 2,
+          "name": "app-b"
+        }
+      ],
+      "cluster": "gke-observability-secondary",
+      "activeHpas": 2
+    }
+  ],
+  "globalEndpoint": "http://34.36.165.103",
+  "routes": [
+    {
+      "status": 200,
+      "backendPod": "nginx-app-7584bcb454-pqcp6",
+      "application": "app-a"
+    },
+    {
+      "status": 200,
+      "backendPod": "app-b-5bf59df84b-jqfnx",
+      "application": "app-b"
+    }
+  ],
+  "bigQuery": [
+    {
+      "rows": 1,
+      "sample": [
+        {
+          "total_log_events": "1583"
+        }
+      ],
+      "query": "01-total-log-events.sql"
+    },
+    {
+      "rows": 3,
+      "sample": [
+        {
+          "log_count": "1533",
+          "severity": "INFO"
+        },
+        {
+          "log_count": "43",
+          "severity": "ERROR"
+        },
+        {
+          "log_count": "18",
+          "severity": "WARNING"
+        }
+      ],
+      "query": "02-logs-by-severity.sql"
+    },
+    {
+      "rows": 44,
+      "sample": [
+        {
+          "log_count": "1",
+          "time": "2026-12-10 14:57:00"
+        },
+        {
+          "log_count": "1",
+          "time": "2026-12-10 15:00:00"
+        },
+        {
+          "log_count": "2",
+          "time": "2026-12-10 15:01:00"
+        },
+        {
+          "log_count": "5",
+          "time": "2026-12-10 15:02:00"
+        }
+      ],
+      "query": "03-log-volume-over-time.sql"
+    },
+    {
+      "rows": 1,
+      "sample": [
+        {
+          "log_count": "1612",
+          "namespace": "observability-lab"
+        }
+      ],
+      "query": "04-logs-by-namespace.sql"
+    },
+    {
+      "rows": 1,
+      "sample": [
+        {
+          "error_count": "43",
+          "namespace": "observability-lab"
+        }
+      ],
+      "query": "05-error-logs-by-namespace.sql"
+    },
+    {
+      "rows": 1,
+      "sample": [
+        {
+          "container": "nginx",
+          "log_count": "1614"
+        }
+      ],
+      "query": "06-top-containers-by-volume.sql"
+    },
+    {
+      "rows": 43,
+      "sample": [
+        {
+          "app": "app-b",
+          "cluster": "gke-observability-cluster",
+          "http_status": "500.0",
+          "namespace": "observability-lab",
+          "path": "/app-b/simulate-error",
+          "timestamp": "2026-12-10 15:51:41"
+        },
+        {
+          "app": "app-b",
+          "cluster": "gke-observability-cluster",
+          "http_status": "500.0",
+          "namespace": "observability-lab",
+          "path": "/app-b/simulate-error",
+          "timestamp": "2026-12-10 15:50:18"
+        },
+        {
+          "app": "app-b",
+          "cluster": "gke-observability-cluster",
+          "http_status": "503.0",
+          "namespace": "observability-lab",
+          "path": "/test-error",
+          "timestamp": "2026-12-10 14:06:58"
+        },
+        {
+          "app": "app-a",
+          "cluster": "gke-observability-cluster",
+          "http_status": "503.0",
+          "namespace": "observability-lab",
+          "path": "/test-error",
+          "timestamp": "2026-12-10 14:06:58"
+        }
+      ],
+      "query": "07-recent-error-logs.sql"
+    },
+    {
+      "rows": 100,
+      "sample": [
+        {
+          "app": "app-a",
+          "cluster": "gke-observability-secondary",
+          "error_rate_percent": "0.0",
+          "requests": "13",
+          "server_errors": "0",
+          "time": "2026-12-10 13:56:00"
+        },
+        {
+          "app": "app-b",
+          "cluster": "gke-observability-secondary",
+          "error_rate_percent": "0.0",
+          "requests": "12",
+          "server_errors": "0",
+          "time": "2026-12-10 13:56:00"
+        },
+        {
+          "app": "app-a",
+          "cluster": "gke-observability-secondary",
+          "error_rate_percent": "9.090909090909092",
+          "requests": "44",
+          "server_errors": "4",
+          "time": "2026-12-10 13:57:00"
+        },
+        {
+          "app": "app-b",
+          "cluster": "gke-observability-secondary",
+          "error_rate_percent": "13.157894736842104",
+          "requests": "38",
+          "server_errors": "5",
+          "time": "2026-12-10 13:57:00"
+        }
+      ],
+      "query": "08-application-error-rate.sql"
+    },
+    {
+      "rows": 4,
+      "sample": [
+        {
+          "app": "app-a",
+          "cluster": "gke-observability-secondary",
+          "p50_seconds": "0.0",
+          "p95_seconds": "0.015",
+          "p99_seconds": "0.061"
+        },
+        {
+          "app": "app-b",
+          "cluster": "gke-observability-secondary",
+          "p50_seconds": "0.001",
+          "p95_seconds": "0.003",
+          "p99_seconds": "0.007"
+        },
+        {
+          "app": "app-a",
+          "cluster": "gke-observability-cluster",
+          "p50_seconds": "0.0",
+          "p95_seconds": "0.017",
+          "p99_seconds": "0.078"
+        },
+        {
+          "app": "app-b",
+          "cluster": "gke-observability-cluster",
+          "p50_seconds": "0.001",
+          "p95_seconds": "0.005",
+          "p99_seconds": "0.026"
+        }
+      ],
+      "query": "09-request-latency.sql"
+    }
+  ]
+}

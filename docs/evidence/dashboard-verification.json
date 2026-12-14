@@ -1,0 +1,115 @@
+{
+  "verifiedAt": "2026-12-10T15:47:58.5341403+00:00",
+  "dashboardUid": "gke-platform-assessment",
+  "checks": [
+    {
+      "panel": "Application 5xx error rate - BigQuery (both clusters)",
+      "source": "cg6r5y206du68c",
+      "query": "A",
+      "rows": 34.0
+    },
+    {
+      "panel": "Request latency p50 / p95 / p99",
+      "source": "prometheus",
+      "query": "A",
+      "rows": 241.0
+    },
+    {
+      "panel": "Request latency p50 / p95 / p99",
+      "source": "prometheus",
+      "query": "B",
+      "rows": 241.0
+    },
+    {
+      "panel": "Request latency p50 / p95 / p99",
+      "source": "prometheus",
+      "query": "C",
+      "rows": 241.0
+    },
+    {
+      "panel": "Pod restarts by namespace (last hour)",
+      "source": "prometheus",
+      "query": "A",
+      "rows": 5.0
+    },
+    {
+      "panel": "Node CPU utilization",
+      "source": "prometheus",
+      "query": "A",
+      "rows": 723.0
+    },
+    {
+      "panel": "Node memory utilization",
+      "source": "prometheus",
+      "query": "A",
+      "rows": 723.0
+    },
+    {
+      "panel": "Application requests per second",
+      "source": "prometheus",
+      "query": "A",
+      "rows": 241.0
+    },
+    {
+      "panel": "Per-application Nginx availability",
+      "source": "prometheus",
+      "query": "A",
+      "rows": 1.0
+    },
+    {
+      "panel": "Recent application errors - BigQuery",
+      "source": "cg6r5y206du68c",
+      "query": "A",
+      "rows": 0,
+      "meaning": "No errors in selected time range"
+    },
+    {
+      "panel": "Request latency p50 / p95 / p99",
+      "source": "prometheus-secondary",
+      "query": "A",
+      "rows": 241.0
+    },
+    {
+      "panel": "Request latency p50 / p95 / p99",
+      "source": "prometheus-secondary",
+      "query": "B",
+      "rows": 241.0
+    },
+    {
+      "panel": "Request latency p50 / p95 / p99",
+      "source": "prometheus-secondary",
+      "query": "C",
+      "rows": 241.0
+    },
+    {
+      "panel": "Pod restarts by namespace (last hour)",
+      "source": "prometheus-secondary",
+      "query": "A",
+      "rows": 4.0
+    },
+    {
+      "panel": "Node CPU utilization",
+      "source": "prometheus-secondary",
+      "query": "A",
+      "rows": 723.0
+    },
+    {
+      "panel": "Node memory utilization",
+      "source": "prometheus-secondary",
+      "query": "A",
+      "rows": 723.0
+    },
+    {
+      "panel": "Application requests per second",
+      "source": "prometheus-secondary",
+      "query": "A",
+      "rows": 241.0
+    },
+    {
+      "panel": "Per-application Nginx availability",
+      "source": "prometheus-secondary",
+      "query": "A",
+      "rows": 1.0
+    }
+  ]
+}

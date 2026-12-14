@@ -1,0 +1,46 @@
+{
+  "verifiedAt": "2026-12-10T15:51:52.0542206+00:00",
+  "secretManager": "Accessed through API; value never saved",
+  "diagnosticStatus": 500,
+  "traces": [
+    {
+      "spans": [
+        {
+          "service": "app-b",
+          "name": "GET",
+          "parentSpanId": null,
+          "spanId": "8333120135595262498"
+        }
+      ],
+      "traceId": "00083f466ed19f7c8c2321c50050afc5",
+      "cluster": "gke-observability-cluster"
+    },
+    {
+      "spans": [
+        {
+          "service": "app-b",
+          "name": "GET",
+          "parentSpanId": null,
+          "spanId": "8112296804601794600"
+        }
+      ],
+      "traceId": "00ce63ed58ac55bd714c4a52c9cff7c0",
+      "cluster": "gke-observability-secondary"
+    }
+  ],
+  "storedProfileTypes": [
+    "app-a/us-central1-a/HEAP",
+    "app-a/us-central1-a/WALL",
+    "app-a/us-east1-b/HEAP",
+    "app-a/us-east1-b/WALL",
+    "app-b/us-central1-a/HEAP",
+    "app-b/us-central1-a/WALL",
+    "app-b/us-east1-b/HEAP",
+    "app-b/us-east1-b/WALL"
+  ],
+  "errorReporting": {
+    "count": "4",
+    "message": "Controlled assessment exception in app-b",
+    "groupId": "CK6Y0aib-cjpNg"
+  }
+}

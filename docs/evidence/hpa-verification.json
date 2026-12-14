@@ -1,0 +1,53 @@
+{
+  "verifiedAt": "2026-12-10T15:53:31.7358639+00:00",
+  "cluster": "gke-observability-cluster",
+  "application": "app-b",
+  "load": "90 seconds CPU, single container capped at 250m",
+  "minimumReplicas": 2,
+  "maximumReplicas": 4,
+  "desiredReplicas": 4,
+  "availableReplicas": 3,
+  "metrics": [
+    {
+      "resource": {
+        "current": {
+          "averageUtilization": 134,
+          "averageValue": "127m",
+          "value": "255m"
+        },
+        "name": "cpu"
+      },
+      "type": "Resource"
+    }
+  ],
+  "conditions": [
+    {
+      "lastTransitionTime": "2026-12-10T15:53:08Z",
+      "message": "recommended size matches current size",
+      "reason": "ReadyForNewScale",
+      "status": "True",
+      "type": "AbleToScale"
+    },
+    {
+      "lastTransitionTime": "2026-12-10T13:42:16Z",
+      "message": "the HPA was able to successfully calculate a replica count from cpu resource utilization (percentage of request)",
+      "reason": "ValidMetricFound",
+      "status": "True",
+      "type": "ScalingActive"
+    },
+    {
+      "lastTransitionTime": "2026-12-10T15:39:58Z",
+      "message": "the desired count is within the acceptable range",
+      "reason": "DesiredWithinRange",
+      "status": "False",
+      "type": "ScalingLimited"
+    },
+    {
+      "lastTransitionTime": "2026-12-10T13:42:01Z",
+      "message": "the HPA controller did not scale the workload to zero",
+      "reason": "NotScaledToZero",
+      "status": "False",
+      "type": "ScaledToZero"
+    }
+  ]
+}

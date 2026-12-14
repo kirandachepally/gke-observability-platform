@@ -1,0 +1,17 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: nginx-exporter
+  namespace: observability-lab
+  labels:
+    release: monitoring
+spec:
+  namespaceSelector:
+    matchNames: [observability-lab]
+  selector:
+    matchLabels:
+      app: nginx-exporter
+  endpoints:
+  - port: metrics
+    path: /metrics
+    interval: 30s

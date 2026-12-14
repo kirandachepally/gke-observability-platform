@@ -1,0 +1,21 @@
+{
+  "verifiedAt": "2026-12-10T15:06:56.0691881+00:00",
+  "scenario": "Controlled primary capacity drain, not a destructive regional outage",
+  "primaryCapacityRestored": true,
+  "applications": [
+    {
+      "application": "app-a",
+      "secondaryPod": "nginx-app-76cdbbf8cd-s7lpm",
+      "consecutiveResponses": 3,
+      "primaryCapacity": 0,
+      "status": 200
+    },
+    {
+      "application": "app-b",
+      "secondaryPod": "app-b-66b7ccf879-vt297",
+      "consecutiveResponses": 3,
+      "primaryCapacity": 0,
+      "status": 200
+    }
+  ]
+}

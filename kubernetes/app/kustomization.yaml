@@ -1,0 +1,10 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+- service-account.yaml
+- nginx-config.yaml
+- log-exporter-config.yaml
+- nginx-app.yaml
+- app-b.yaml
+- nginx-exporter.yaml
+- autoscaling.yaml

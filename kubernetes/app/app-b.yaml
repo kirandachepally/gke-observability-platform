@@ -1,0 +1,141 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-b-config
+  namespace: observability-lab
+data:
+  default.conf: |
+    log_format metrics '$remote_addr - $remote_user [$time_local] "$request" $status $body_bytes_sent request_time=$request_time';
+    log_format structured escape=json '{"app":"app-b","http_status":$status,"request_time":$request_time,"method":"$request_method","path":"$uri"}';
+    server {
+      listen 80;
+      access_log /dev/stdout structured;
+      access_log syslog:server=127.0.0.1:5531,tag=nginx_access,severity=info metrics;
+      add_header X-Application app-b always;
+      add_header X-Backend-Pod $hostname always;
+      location = /healthz {
+        access_log off;
+        proxy_pass http://127.0.0.1:3000/healthz;
+      }
+      location = /nginx_status {
+        access_log off;
+        stub_status;
+        allow 127.0.0.1;
+        deny all;
+      }
+      location = /test-error {
+        return 503 "Assessment test error\n";
+      }
+      location / {
+        proxy_pass http://127.0.0.1:3000;
+      }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app-b
+  namespace: observability-lab
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: app-b
+  template:
+    metadata:
+      labels:
+        app: app-b
+        telemetry: web-app
+    spec:
+      serviceAccountName: web-apps
+      automountServiceAccountToken: false
+      containers:
+      - name: nginx
+        image: nginx:1.28.0
+        ports:
+        - name: http
+          containerPort: 80
+        resources:
+          requests: {cpu: 50m, memory: 64Mi}
+          limits: {cpu: 250m, memory: 128Mi}
+        readinessProbe:
+          httpGet: {path: /healthz, port: http}
+        livenessProbe:
+          httpGet: {path: /healthz, port: http}
+        volumeMounts:
+        - name: config
+          mountPath: /etc/nginx/conf.d/default.conf
+          subPath: default.conf
+          readOnly: true
+      - name: nginx-log-exporter
+        image: quay.io/martinhelmich/prometheus-nginxlog-exporter:v1.11.0
+        args: ["-config-file", "/etc/exporter/config.hcl"]
+        ports:
+        - name: log-metrics
+          containerPort: 4040
+        resources:
+          requests: {cpu: 10m, memory: 32Mi}
+          limits: {cpu: 100m, memory: 64Mi}
+        readinessProbe:
+          httpGet: {path: /metrics, port: log-metrics}
+        volumeMounts:
+        - name: exporter
+          mountPath: /etc/exporter
+          readOnly: true
+      - name: nginx-exporter
+        image: nginx/nginx-prometheus-exporter:1.4.2
+        args: ["--nginx.scrape-uri=http://127.0.0.1/nginx_status"]
+        ports:
+        - name: stub-metrics
+          containerPort: 9113
+        resources:
+          requests: {cpu: 10m, memory: 16Mi}
+          limits: {cpu: 100m, memory: 32Mi}
+      - name: web-application
+        image: us-central1-docker.pkg.dev/compact-buckeye-517109-u1/gke-platform/webapps:assessment-v2
+        ports:
+        - name: application
+          containerPort: 3000
+        env:
+        - name: APP_NAME
+          value: app-b
+        - name: GOOGLE_CLOUD_PROJECT
+          value: compact-buckeye-517109-u1
+        - name: CLUSTER_NAME
+          value: gke-observability-cluster
+        - name: OTEL_LOGS_EXPORTER
+          value: none
+        - name: OTEL_METRICS_EXPORTER
+          value: none
+        - name: NODE_OPTIONS
+          value: --max-old-space-size=192
+        resources:
+          requests: {cpu: 25m, memory: 128Mi}
+          limits: {cpu: 250m, memory: 384Mi}
+        readinessProbe:
+          httpGet: {path: /healthz, port: application}
+        livenessProbe:
+          httpGet: {path: /healthz, port: application}
+          initialDelaySeconds: 30
+      volumes:
+      - name: config
+        configMap:
+          name: app-b-config
+      - name: exporter
+        configMap:
+          name: nginx-log-exporter-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: app-b
+  namespace: observability-lab
+  annotations:
+    cloud.google.com/neg: '{"exposed_ports":{"80":{"name":"observability-app-b"}}}'
+spec:
+  selector:
+    app: app-b
+  ports:
+  - name: http
+    port: 80
+    targetPort: http
